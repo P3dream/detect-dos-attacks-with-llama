@@ -22,6 +22,56 @@ The system is designed to be **lightweight and deployable**, capable of running 
 
 ---
 
+## ⚡ Quick Install (Recommended)
+
+The easiest way to run **GenGuardian** is using the automated setup
+script.
+
+### 1. Navigate to the install folder
+
+``` bash
+cd detect-dos-attacks-with-llama/install
+```
+
+### 2. Run the installer script (PowerShell)
+
+``` powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+This will:
+
+-   Install dependencies\
+-   Set up a Python virtual environment\
+-   Download the fine-tuned model (\~800MB)\
+-   Configure the model in Ollama
+
+> ⚠️ The first setup may take a few minutes due to model download and
+> initialization.
+
+------------------------------------------------------------------------
+
+### 3. Start the server
+
+Return to the project root:
+
+``` bash
+cd ..
+```
+
+Then run:
+
+``` bash
+python3 server_multiclass.py
+```
+
+This will start the GenGuardian API server for real-time traffic
+classification.
+
+If you want to use other models, download them from Hugging Face and run the corresponding Python server script, as described in the Pre-trained Models section.
+
+------------------------------------------------------------------------
+
 ## Key Features
 
 - DDoS detection using a **fine-tuned LLaMA 3.2 (1B)** model

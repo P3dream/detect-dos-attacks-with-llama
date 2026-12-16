@@ -7,3 +7,7 @@ notes/
 portmap/Portmap.csv
 models/
 installer/
+# saídas locais dos experimentos
+*.out
+ZeroDay/results/base_predictions_cache.json
+ZeroDayNtp/*.jpeg

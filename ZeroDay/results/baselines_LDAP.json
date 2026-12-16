@@ -1,0 +1,110 @@
+{
+  "attack": "LDAP",
+  "n_samples": 1875,
+  "random_forest": {
+    "cm": [
+      [
+        372,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        374,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        368,
+        7,
+        0
+      ],
+      [
+        0,
+        1,
+        7,
+        367,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        375,
+        0
+      ]
+    ],
+    "leak": {
+      "total": 375,
+      "to_BENIGN_unsafe": 0,
+      "flagged_as_attack": 375,
+      "flagged_pct": 100.0,
+      "distribution": {
+        "BENIGN": 0,
+        "Syn": 0,
+        "UDP": 0,
+        "UDPLag": 375,
+        "LDAP": 0
+      }
+    },
+    "png": "C:\\Users\\pedro\\Desktop\\Code\\detect-dos-attacks-with-llama\\ZeroDay\\results\\cm_random_forest_LDAP.png"
+  },
+  "xgboost": {
+    "cm": [
+      [
+        371,
+        3,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        374,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        368,
+        7,
+        0
+      ],
+      [
+        3,
+        1,
+        7,
+        364,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        375,
+        0
+      ]
+    ],
+    "leak": {
+      "total": 375,
+      "to_BENIGN_unsafe": 0,
+      "flagged_as_attack": 375,
+      "flagged_pct": 100.0,
+      "distribution": {
+        "BENIGN": 0,
+        "Syn": 0,
+        "UDP": 0,
+        "UDPLag": 375,
+        "LDAP": 0
+      }
+    },
+    "png": "C:\\Users\\pedro\\Desktop\\Code\\detect-dos-attacks-with-llama\\ZeroDay\\results\\cm_xgboost_LDAP.png"
+  }
+}

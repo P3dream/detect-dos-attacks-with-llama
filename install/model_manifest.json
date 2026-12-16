@@ -1,7 +1,28 @@
 {
-  "repo": "P3dream/genguardian-multiclass-detector",
-  "gguf": "genguardian-multiclass-1.2b-q4_k_m.gguf",
-  "modelfile": "Modelfile",
-  "version": "1.2b-q4_k_m",
-  "sha256": "PUT_YOUR_HASH_HERE"
+  "models": [
+    {
+      "name": "genguardian-multiclass",
+      "version": "1.2b-q4_k_m",
+      "repo": "P3dream/genguardian-multiclass-detector",
+      "gguf": "genguardian-multiclass-1.2b-q4_k_m.gguf",
+      "modelfile": "Modelfile",
+      "sha256": "PUT_HASH_HERE"
+    },
+    {
+      "name": "genguardian-udp-lag",
+      "version": "1.2b-q4_k_m",
+      "repo": "P3dream/genguardian-udp-lag-detector",
+      "gguf": "genguardian-udp-lag1.2b-q4_k_m.gguf",
+      "modelfile": "Modelfile",
+      "sha256": "PUT_HASH_HERE"
+    },
+    {
+      "name": "genguardian-syn-flood",
+      "version": "1.2b-q4_k_m",
+      "repo": "P3dream/genguardian-syn-flood-detector",
+      "gguf": "genguardian-syn-flood-1.2b-q4_k_m.gguf",
+      "modelfile": "Modelfile",
+      "sha256": "PUT_HASH_HERE"
+    }
+  ]
 }

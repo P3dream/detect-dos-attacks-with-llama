@@ -1,0 +1,110 @@
+{
+  "attack": "SNMP",
+  "n_samples": 1875,
+  "random_forest": {
+    "cm": [
+      [
+        372,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        374,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        368,
+        7,
+        0
+      ],
+      [
+        0,
+        1,
+        7,
+        367,
+        0
+      ],
+      [
+        71,
+        0,
+        0,
+        304,
+        0
+      ]
+    ],
+    "leak": {
+      "total": 375,
+      "to_BENIGN_unsafe": 71,
+      "flagged_as_attack": 304,
+      "flagged_pct": 81.1,
+      "distribution": {
+        "BENIGN": 71,
+        "Syn": 0,
+        "UDP": 0,
+        "UDPLag": 304,
+        "SNMP": 0
+      }
+    },
+    "png": "C:\\Users\\pedro\\Desktop\\Code\\detect-dos-attacks-with-llama\\ZeroDay\\results\\cm_random_forest_SNMP.png"
+  },
+  "xgboost": {
+    "cm": [
+      [
+        371,
+        3,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        374,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        368,
+        7,
+        0
+      ],
+      [
+        3,
+        1,
+        7,
+        364,
+        0
+      ],
+      [
+        324,
+        0,
+        0,
+        51,
+        0
+      ]
+    ],
+    "leak": {
+      "total": 375,
+      "to_BENIGN_unsafe": 324,
+      "flagged_as_attack": 51,
+      "flagged_pct": 13.6,
+      "distribution": {
+        "BENIGN": 324,
+        "Syn": 0,
+        "UDP": 0,
+        "UDPLag": 51,
+        "SNMP": 0
+      }
+    },
+    "png": "C:\\Users\\pedro\\Desktop\\Code\\detect-dos-attacks-with-llama\\ZeroDay\\results\\cm_xgboost_SNMP.png"
+  }
+}

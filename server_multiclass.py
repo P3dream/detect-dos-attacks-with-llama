@@ -168,7 +168,7 @@ async def analyze_packets(request: Request):
                 },
                 {"role": "user", "content": prompt}
             ],
-            model="llama-multiclass-finetuned:latest",
+            model="genguardian-multiclass:latest",
             format=MulticlassAnalysis.model_json_schema(),
             stream=False
         )

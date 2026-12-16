@@ -19,60 +19,75 @@ if not MANIFEST_PATH.exists():
 with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
     manifest = json.load(f)
 
-gguf_path = MODEL_DIR / manifest["gguf"]
-modelfile_path = MODEL_DIR / manifest["modelfile"]
+models = manifest.get("models", [])
 
-print("[INFO] baixando/verificando modelo...")
+if not models:
+    raise Exception("[ERROR] nenhum modelo definido no manifest")
 
-if not gguf_path.exists():
-    print("[INFO] baixando GGUF...")
-    hf_hub_download(
-        repo_id=manifest["repo"],
-        filename=manifest["gguf"],
-        local_dir=str(MODEL_DIR),
-        local_dir_use_symlinks=False
+def ollama_has_model(name: str) -> bool:
+    result = subprocess.run(
+        ["ollama", "list"],
+        capture_output=True,
+        text=True
     )
+    return name in result.stdout
 
-if not modelfile_path.exists():
-    print("[INFO] baixando Modelfile...")
-    hf_hub_download(
-        repo_id=manifest["repo"],
-        filename=manifest["modelfile"],
-        local_dir=str(MODEL_DIR),
-        local_dir_use_symlinks=False
-    )
+for m in models:
+    print("\n==============================")
+    print(f"[MODEL] {m['name']} ({m['version']})")
+    print("==============================")
 
-print("[INFO] validando hash...")
+    model_dir = MODEL_DIR / m["name"] / m["version"]
+    model_dir.mkdir(parents=True, exist_ok=True)
 
-expected = manifest.get("sha256")
-if expected and expected != "PUT_YOUR_HASH_HERE":
-    if sha256_file(gguf_path) != expected:
-        raise Exception("[ERROR] modelo corrompido")
+    gguf_path = model_dir / m["gguf"]
+    modelfile_path = model_dir / m["modelfile"]
 
-print("[OK] modelo validado")
+    print("[INFO] baixando/verificando arquivos...")
 
-MODEL_NAME = "genguardian-multiclass"
+    if not gguf_path.exists():
+        print("[INFO] baixando GGUF...")
+        hf_hub_download(
+            repo_id=m["repo"],
+            filename=m["gguf"],
+            local_dir=str(model_dir),
+            local_dir_use_symlinks=False
+        )
 
-print("[INFO] verificando modelo no ollama...")
+    if not modelfile_path.exists():
+        print("[INFO] baixando Modelfile...")
+        hf_hub_download(
+            repo_id=m["repo"],
+            filename=m["modelfile"],
+            local_dir=str(model_dir),
+            local_dir_use_symlinks=False
+        )
 
-result = subprocess.run(
-    ["ollama", "list"],
-    capture_output=True,
-    text=True
-)
+    print("[INFO] validando hash...")
 
-if MODEL_NAME not in result.stdout:
-    print("[INFO] criando modelo no ollama... (pode levar alguns minutos)")
+    expected = m.get("sha256")
+    if expected and expected != "PUT_HASH_HERE":
+        if sha256_file(gguf_path) != expected:
+            raise Exception(f"[ERROR] modelo corrompido: {m['name']}")
 
-    proc = subprocess.run(
-        ["ollama", "create", MODEL_NAME, "-f", str(modelfile_path.resolve())]
-    )
+    print("[OK] modelo validado")
 
-    if proc.returncode != 0:
-        raise Exception("[ERROR] falha ao criar modelo no ollama")
+    MODEL_NAME = f"{m['name']}:{m['version']}"
 
-    print("[OK] modelo criado")
-else:
-    print("[OK] modelo já existe")
+    print("[INFO] verificando modelo no ollama...")
 
-print("[BOOTSTRAP] finalizado")
+    if not ollama_has_model(MODEL_NAME):
+        print("[INFO] criando modelo no ollama...")
+
+        proc = subprocess.run(
+            ["ollama", "create", MODEL_NAME, "-f", str(modelfile_path.resolve())]
+        )
+
+        if proc.returncode != 0:
+            raise Exception(f"[ERROR] falha ao criar modelo: {MODEL_NAME}")
+
+        print("[OK] modelo criado")
+    else:
+        print("[OK] modelo já existe")
+
+print("\n[BOOTSTRAP] finalizado")

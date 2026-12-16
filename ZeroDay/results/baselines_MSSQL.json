@@ -1,0 +1,110 @@
+{
+  "attack": "MSSQL",
+  "n_samples": 1875,
+  "random_forest": {
+    "cm": [
+      [
+        372,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        374,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        368,
+        7,
+        0
+      ],
+      [
+        0,
+        1,
+        7,
+        367,
+        0
+      ],
+      [
+        2,
+        0,
+        39,
+        334,
+        0
+      ]
+    ],
+    "leak": {
+      "total": 375,
+      "to_BENIGN_unsafe": 2,
+      "flagged_as_attack": 373,
+      "flagged_pct": 99.5,
+      "distribution": {
+        "BENIGN": 2,
+        "Syn": 0,
+        "UDP": 39,
+        "UDPLag": 334,
+        "MSSQL": 0
+      }
+    },
+    "png": "C:\\Users\\pedro\\Desktop\\Code\\detect-dos-attacks-with-llama\\ZeroDay\\results\\cm_random_forest_MSSQL.png"
+  },
+  "xgboost": {
+    "cm": [
+      [
+        371,
+        3,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        374,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        368,
+        7,
+        0
+      ],
+      [
+        3,
+        1,
+        7,
+        364,
+        0
+      ],
+      [
+        2,
+        0,
+        38,
+        335,
+        0
+      ]
+    ],
+    "leak": {
+      "total": 375,
+      "to_BENIGN_unsafe": 2,
+      "flagged_as_attack": 373,
+      "flagged_pct": 99.5,
+      "distribution": {
+        "BENIGN": 2,
+        "Syn": 0,
+        "UDP": 38,
+        "UDPLag": 335,
+        "MSSQL": 0
+      }
+    },
+    "png": "C:\\Users\\pedro\\Desktop\\Code\\detect-dos-attacks-with-llama\\ZeroDay\\results\\cm_xgboost_MSSQL.png"
+  }
+}

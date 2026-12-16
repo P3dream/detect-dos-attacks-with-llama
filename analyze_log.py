@@ -91,7 +91,7 @@ def analyze(records):
     print(f"     Pico máx:   {mx(cpu_peaks)}")
 
     if gpu_utils:
-        print(f"\n  🎮  GPU (RTX 4050):")
+        print(f"\n  🎮  GPU (RTX 2060):")
         print(f"     Utilização média: {avg(gpu_utils)}%")
         print(f"     Utilização máx:   {mx(gpu_utils)}%")
         print(f"     VRAM média:       {avg(gpu_vrams)} MB")

@@ -69,6 +69,7 @@ public static partial class LogParsers
             GpuUtilPercent = Number(gpu, "util_percent"),
             VramUsedMb = Number(gpu, "vram_used_MB"),
             OllamaRssMb = Number(memory, "ollama_rss_MB"),
+            CollectorVersion = (int)(Number(r, "collector_version") ?? 1),
         };
     }
 

@@ -42,6 +42,7 @@ export type Execution = {
   gpuUtilPercent: number | null
   vramUsedMb: number | null
   ollamaRssMb: number | null
+  collectorVersion: number
 }
 export type ExecutionPage = {
   total: number
@@ -58,6 +59,7 @@ export type ScenarioResources = {
   count: number
   startedAt: string
   endedAt: string
+  collection: 'antiga' | 'nova' | 'mista'
   latency: Stats | null
   cpuAvg: Stats | null
   cpuPeak: Stats | null

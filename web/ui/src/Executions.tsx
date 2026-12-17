@@ -166,9 +166,9 @@ function Details({ execution: e }: { execution: Execution }) {
       'Recursos',
       [
         ['CPU do Ollama (pico / média)', `${number(e.cpuPeakPercent)}% / ${number(e.cpuAvgPercent)}%`],
-        ['GPU *', `${number(e.gpuUtilPercent)}%`],
+        ['GPU', `${number(e.gpuUtilPercent)}%`],
         ['VRAM', `${number(e.vramUsedMb)} MB`],
-        ['RAM do processo Ollama medido', `${number(e.ollamaRssMb)} MB`],
+        ['RAM do Ollama', `${number(e.ollamaRssMb)} MB`],
       ],
     ],
   ]
@@ -192,7 +192,11 @@ function Details({ execution: e }: { execution: Execution }) {
         <h3>{e.error ? 'Falha' : 'Texto gerado pelo modelo'}</h3>
         <p>{e.error ?? e.justification ?? '—'}</p>
         {!e.error && <p className="muted">Não é uma explicação verificada da decisão.</p>}
-        <p className="muted">* GPU lida uma única vez, depois que a inferência termina.</p>
+        <p className="muted">
+          {e.collectorVersion >= 2
+            ? 'Recursos medidos durante a inferência.'
+            : 'Coleta antiga: um só processo do Ollama, e GPU lida depois da inferência.'}
+        </p>
       </div>
       <details>
         <summary>Entrada enviada</summary>

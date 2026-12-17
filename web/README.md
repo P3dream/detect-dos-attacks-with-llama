@@ -36,4 +36,8 @@ O banco (`web/api/data/`) é só um cache. Depois de gerar resultados novos, rec
 dotnet run --project web/api -- --reimport
 ```
 
+A coluna **Coleta** da tela de recursos separa os registros antigos dos medidos pelo `resource_monitor.py`
+(na raiz), que acompanha todos os processos do Ollama e a GPU durante a inferência. Números das duas coletas não
+são comparáveis.
+
 Os `*.log` não são versionados, então em um clone novo a tela de execuções fica vazia.

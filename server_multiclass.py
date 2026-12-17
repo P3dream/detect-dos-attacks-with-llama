@@ -9,39 +9,18 @@ import json
 import psutil
 import os
 import re
-import threading
 import pynvml
+from resource_monitor import ResourceMonitor
 
 # ----------------- Config -----------------
 REQUESTS_LOG_PATH = "multiclass.requests.log"
 results_by_id = {}
-_ollama_proc = None
 _gpu_handle = None
-CPU_COUNT = psutil.cpu_count()
 
 # ----------------- Lifespan -----------------
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global _ollama_proc, _gpu_handle
-    best_pid = None
-    best_mem = 0
-
-    for proc in psutil.process_iter(['name', 'pid', 'memory_info']):
-        try:
-            if proc.info['name'].lower() == 'ollama.exe':
-                mem = proc.info['memory_info'].rss / 1024 / 1024
-                print(f"✅ PID: {proc.info['pid']} | Memória: {mem:.0f} MB")
-                if mem > best_mem:
-                    best_mem = mem
-                    best_pid = proc.info['pid']
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            pass
-
-    if best_pid:
-        _ollama_proc = psutil.Process(best_pid)
-        print(f"🎯 Usando PID {best_pid} — {best_mem:.0f} MB")
-    else:
-        print("⚠️ Processo ollama.exe não encontrado")
+    global _gpu_handle
 
     try:
         pynvml.nvmlInit()
@@ -76,51 +55,22 @@ def append_requests_log(obj):
     except Exception as e:
         print("❌ Falha ao gravar log:", e)
 
-def sample_ollama_cpu(stop_event, samples):
-    while not stop_event.is_set():
-        if _ollama_proc:
-            try:
-                samples.append(_ollama_proc.cpu_percent(interval=0.2))
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                pass
-
-def measure_resources(start_time, peak_cpu=0.0, avg_cpu=0.0):
-    process  = psutil.Process(os.getpid())
-    mem_info = process.memory_info()
+def measure_resources(start_time, monitor):
+    mem_info = psutil.Process(os.getpid()).memory_info()
     elapsed  = (datetime.now() - start_time).total_seconds()
-
-    ollama_rss = 0.0
-    if _ollama_proc:
-        try:
-            ollama_rss = _ollama_proc.memory_info().rss / 1024 / 1024
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            pass
-
-    gpu_util     = 0
-    gpu_mem_used = 0
-    try:
-        if _gpu_handle:
-            gpu_info     = pynvml.nvmlDeviceGetUtilizationRates(_gpu_handle)
-            gpu_mem      = pynvml.nvmlDeviceGetMemoryInfo(_gpu_handle)
-            gpu_util     = gpu_info.gpu
-            gpu_mem_used = round(gpu_mem.used / 1024 / 1024, 2)
-    except Exception:
-        pass
+    usage    = monitor.summary()
 
     return {
         "timings": {"total": f"{elapsed:.3f} s"},
         "memory": {
             "server_rss_MB": round(mem_info.rss / 1024 / 1024, 2),
-            "ollama_rss_MB": round(ollama_rss, 2),
+            "ollama_rss_MB": usage["ollama_rss_MB"],
         },
-        "cpu_percent": {
-            "peak": round(peak_cpu / CPU_COUNT, 2),
-            "avg":  round(avg_cpu  / CPU_COUNT, 2)
-        },
-        "gpu": {
-            "util_percent": gpu_util,
-            "vram_used_MB": gpu_mem_used
-        }
+        "cpu_percent": usage["cpu_percent"],
+        "gpu": usage["gpu"],
+        "collector_version": usage["collector_version"],
+        "ollama_processes": usage["ollama_processes"],
+        "samples": usage["samples"],
     }
 
 # ----------------- Endpoint principal -----------------
@@ -150,34 +100,24 @@ async def analyze_packets(request: Request):
         print(f"📥 Prompt length: {len(prompt)} chars")
         print(f"🔢 Token count (approx): {token_count}")
 
-        cpu_samples = []
-        stop_event  = threading.Event()
-        cpu_thread  = threading.Thread(target=sample_ollama_cpu, args=(stop_event, cpu_samples), daemon=True)
-        cpu_thread.start()
-
-        response = chat(
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "You are a network security analyst specialized in detecting DDoS attacks. "
-                        "Analyze the network flow features and respond only with a valid JSON object "
-                        "containing the field 'classification', which must be one of the following: "
-                        "'BENIGN', 'UDPLag', 'UDP', or 'Syn'. Also include a 'justification' field."
-                    )
-                },
-                {"role": "user", "content": prompt}
-            ],
-            model="genguardian-multiclass:latest",
-            format=MulticlassAnalysis.model_json_schema(),
-            stream=False
-        )
-
-        stop_event.set()
-        cpu_thread.join(timeout=1)
-
-        peak_cpu = max(cpu_samples) if cpu_samples else 0.0
-        avg_cpu  = sum(cpu_samples) / len(cpu_samples) if cpu_samples else 0.0
+        with ResourceMonitor(_gpu_handle) as monitor:
+            response = chat(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are a network security analyst specialized in detecting DDoS attacks. "
+                            "Analyze the network flow features and respond only with a valid JSON object "
+                            "containing the field 'classification', which must be one of the following: "
+                            "'BENIGN', 'UDPLag', 'UDP', or 'Syn'. Also include a 'justification' field."
+                        )
+                    },
+                    {"role": "user", "content": prompt}
+                ],
+                model="genguardian-multiclass:latest",
+                format=MulticlassAnalysis.model_json_schema(),
+                stream=False
+            )
 
         content = (response.message.content or "").strip()
         print("🧠 Raw Ollama response:", content)
@@ -197,7 +137,7 @@ async def analyze_packets(request: Request):
         results_by_id[exec_id] = result
         print("✅ Parsed result:", result)
 
-        metrics  = measure_resources(start_time, peak_cpu, avg_cpu)
+        metrics  = measure_resources(start_time, monitor)
         log_data = {
             "id": exec_id,
             "datetime": start_time.isoformat(),

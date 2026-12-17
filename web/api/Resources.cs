@@ -14,7 +14,7 @@ public record Stats(int Count, double Average, double Median, double P95, double
     }
 }
 
-public record ScenarioResources(string Scenario, int Count, DateTime StartedAt, DateTime EndedAt,
+public record ScenarioResources(string Scenario, int Count, DateTime StartedAt, DateTime EndedAt, string Collection,
     Stats? Latency, Stats? CpuAvg, Stats? CpuPeak, Stats? Gpu, Stats? Vram, Stats? Ram);
 
 public static class Resources
@@ -22,6 +22,7 @@ public static class Resources
     public static List<ScenarioResources> Summarize(IEnumerable<Execution> executions) =>
         executions.GroupBy(e => e.Scenario).OrderBy(g => g.Key).Select(g => new ScenarioResources(
             g.Key, g.Count(), g.Min(e => e.At), g.Max(e => e.At),
+            g.All(e => e.CollectorVersion >= 2) ? "nova" : g.All(e => e.CollectorVersion < 2) ? "antiga" : "mista",
             Stats.From(g.Select(e => e.LatencySeconds)),
             Stats.From(g.Select(e => e.CpuAvgPercent)),
             Stats.From(g.Select(e => e.CpuPeakPercent)),

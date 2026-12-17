@@ -24,6 +24,8 @@ public class Execution
     public double? GpuUtilPercent { get; set; }
     public double? VramUsedMb { get; set; }
     public double? OllamaRssMb { get; set; }
+    /// <summary>1 = coleta antiga (um processo, GPU lida após a inferência); 2 = resource_monitor.py.</summary>
+    public int CollectorVersion { get; set; } = 1;
 }
 
 /// <summary>Uma predição do LLaMA com rótulo real, lida de logs/*_test_log_*.json.</summary>

@@ -5,29 +5,11 @@ type Metric = { key: MetricKey; title: string; unit: string; digits: number; not
 
 const METRICS: Metric[] = [
   { key: 'latency', title: 'Latência', unit: 's', digits: 2, note: 'Tempo total de cada chamada.' },
-  {
-    key: 'cpuAvg',
-    title: 'CPU média do Ollama',
-    unit: '%',
-    digits: 1,
-    note: 'Só o processo escolhido quando o servidor subiu, dividido pelo número de núcleos.',
-  },
+  { key: 'cpuAvg', title: 'CPU média do Ollama', unit: '%', digits: 1, note: 'Dividida pelo número de núcleos.' },
   { key: 'cpuPeak', title: 'CPU de pico do Ollama', unit: '%', digits: 1, note: 'Maior amostra de cada chamada.' },
-  {
-    key: 'gpu',
-    title: 'Uso de GPU',
-    unit: '%',
-    digits: 1,
-    note: 'Uma leitura por chamada, feita depois da inferência. Vale para a placa toda.',
-  },
+  { key: 'gpu', title: 'Uso de GPU', unit: '%', digits: 1, note: 'Vale para a placa toda.' },
   { key: 'vram', title: 'VRAM em uso', unit: 'MB', digits: 0, note: 'Placa toda, inclusive outros programas.' },
-  {
-    key: 'ram',
-    title: 'RAM do processo Ollama',
-    unit: 'MB',
-    digits: 0,
-    note: 'Pode não ser o processo que carrega o modelo.',
-  },
+  { key: 'ram', title: 'RAM do Ollama', unit: 'MB', digits: 0, note: 'Memória residente.' },
 ]
 
 const format = (value: number, digits: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: digits })
@@ -46,8 +28,9 @@ export default function Resources() {
   return (
     <>
       <p className="card">
-        Os cenários foram medidos em datas e condições diferentes, então compare com cuidado. CPU, GPU e RAM têm
-        limitações de coleta, descritas em cada quadro.
+        Os cenários foram medidos em datas e condições diferentes, então compare com cuidado. Na coleta antiga, CPU e
+        RAM são de um só processo do Ollama (que pode não ser o que executa o modelo) e a GPU é lida depois da
+        inferência. A coluna Coleta mostra qual foi usada em cada cenário.
       </p>
 
       <div className="metric-grid">
@@ -65,6 +48,7 @@ export default function Resources() {
               <tr>
                 <th>Cenário</th>
                 <th>Data</th>
+                <th>Coleta</th>
                 <th className="num">Chamadas</th>
                 {METRICS.map((m) => (
                   <th className="num" key={m.key}>
@@ -81,6 +65,7 @@ export default function Resources() {
                     {day(r.startedAt)}
                     {day(r.endedAt) !== day(r.startedAt) && ` a ${day(r.endedAt)}`}
                   </td>
+                  <td>{r.collection}</td>
                   <td className="num">{format(r.count, 0)}</td>
                   {METRICS.map((m) => (
                     <td className="num" key={m.key}>

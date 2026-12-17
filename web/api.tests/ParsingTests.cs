@@ -13,7 +13,7 @@ public class ParsingTests
             {"id":"a","datetime":"2026-10-14T21:09:22.299168",
              "request":["- Min Packet Length: 375.0 bytes\n- Flow Bytes/s: 2.5e8"],
              "response":{"classification":"UDPLag","justification":"x"},
-             "timings":{"total":"1.003 s"},"gpu":{"util_percent":6,"vram_used_MB":2578.5}},
+             "timings":{"total":"1.003 s"},"gpu":{"util_percent":6,"vram_used_MB":2578.5},"collector_version":2},
             {"id":"b","datetime":"2026-10-14T21:10:00","error":"boom","request":["x"]},
             """;
 
@@ -21,6 +21,8 @@ public class ParsingTests
 
         Assert.Equal(2, result.Count);
         Assert.Equal(375, result[0].MinPacketLength);
+        Assert.Equal((2, 1), (result[0].CollectorVersion, result[1].CollectorVersion));
+        Assert.Equal("mista", Resources.Summarize(result).Single().Collection);
         Assert.Equal(2.5e8, result[0].FlowBytesPerSecond);
         Assert.Equal(1.003, result[0].LatencySeconds);
         Assert.Equal("boom", result[1].Error);

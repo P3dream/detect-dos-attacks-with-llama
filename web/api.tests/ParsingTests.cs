@@ -35,6 +35,15 @@ public class ParsingTests
     public void Scenario_comes_from_prediction_file_name(string file, string expected) =>
         Assert.Equal(expected, Importer.ScenarioFromPredictionFile(file));
 
+    [Fact]
+    public void Resource_stats_ignore_missing_values_and_use_nearest_rank()
+    {
+        var stats = Stats.From([4, null, 1, 3, 2])!;
+
+        Assert.Equal((4, 2.5, 2.0, 4.0, 4.0), (stats.Count, stats.Average, stats.Median, stats.P95, stats.Max));
+        Assert.Null(Stats.From([null]));
+    }
+
     [Theory]
     [InlineData("correct", "a")]
     [InlineData("flagged", "b")]

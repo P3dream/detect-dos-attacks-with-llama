@@ -1,11 +1,14 @@
-type Props = { title: string; subtitle: string; labels: string[]; matrix: number[][] }
+type Props = { title: string; subtitle: string; badge?: string; labels: string[]; matrix: number[][] }
 
 /** A cor mostra a fração da linha (classe real); o número é a contagem. */
-export default function ConfusionMatrix({ title, subtitle, labels, matrix }: Props) {
+export default function ConfusionMatrix({ title, subtitle, badge, labels, matrix }: Props) {
   return (
-    <figure>
+    <figure className={badge ? 'best' : undefined}>
       <figcaption>
-        <strong>{title}</strong>
+        <strong>
+          {title}
+          {badge && <span className="badge">★ {badge}</span>}
+        </strong>
         <span className="muted">{subtitle}</span>
       </figcaption>
       <div className="scroll">

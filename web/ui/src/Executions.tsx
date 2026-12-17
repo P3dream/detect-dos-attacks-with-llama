@@ -37,7 +37,10 @@ export default function Executions() {
   return (
     <>
       <div className="filters">
-        {select('scenario', 'Cenário', (filters.data?.scenarios ?? []).map((s) => [s, scenarioName(s)]))}
+        {select('scenario', 'Cenário', (filters.data?.scenarios ?? [])
+          // "Avulso" (chamadas fora de um experimento) vai para o fim da lista.
+          .toSorted((a, b) => Number(a === 'avulso') - Number(b === 'avulso'))
+          .map((s) => [s, scenarioName(s)]))}
         {select('predicted', 'Classe predita', (filters.data?.predicted ?? []).map((s) => [s, s]))}
         {select('outcome', 'Resultado', [
           ['correct', 'Acerto'],

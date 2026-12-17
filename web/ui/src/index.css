@@ -71,8 +71,17 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
 .track { border-left: 1px solid var(--muted); }
 .bar { height: 14px; border-radius: 0 4px 4px 0; }
 
+.bar.single { background: var(--llama); }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.metric-grid .card { margin: 0; }
+.note { margin: 0 0 12px; font-size: 0.85rem; min-height: 2.6em; }
+.metric-row { display: grid; grid-template-columns: 70px 1fr 52px; gap: 8px; align-items: center; margin: 4px 0; }
+.metric-row .value { text-align: right; font-variant-numeric: tabular-nums; }
+
 .matrices { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 24px; margin-top: 16px; }
-figure { margin: 0; min-width: 0; }
+figure { margin: 0; min-width: 0; padding: 12px; border: 2px solid transparent; border-radius: 8px; }
+figure.best { border-color: var(--good); }
+.badge { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--good); border-radius: 999px; color: var(--good); font-size: 0.75rem; font-weight: 600; }
 figcaption { display: flex; flex-direction: column; margin-bottom: 8px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }

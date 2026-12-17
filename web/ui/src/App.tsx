@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import Executions from './Executions.tsx'
 import Experiments from './Experiments.tsx'
+import Resources from './Resources.tsx'
 
 const PAGES = [
   { hash: '#experimentos', title: 'Experimentos', view: <Experiments /> },
   { hash: '#execucoes', title: 'Execuções', view: <Executions /> },
+  { hash: '#recursos', title: 'Recursos', view: <Resources /> },
 ]
 
 export default function App() {

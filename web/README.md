@@ -1,6 +1,6 @@
 # GenGuardian Web
 
-Painel de leitura dos resultados do GenGuardian. Não precisa de Ollama nem do servidor Python.
+Painel de leitura dos resultados do GenGuardian: experimentos, execuções e uso de recursos. Não precisa de Ollama nem do servidor Python.
 
 - `api/`: ASP.NET Core (.NET 10) + SQLite
 - `api.tests/`: testes (xUnit)

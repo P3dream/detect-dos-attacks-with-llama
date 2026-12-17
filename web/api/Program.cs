@@ -46,8 +46,7 @@ app.MapGet("/api/executions", async (AppDbContext db, string? scenario, string? 
     page = Math.Max(page, 1);
     pageSize = Math.Clamp(pageSize, 1, 200);
     var total = await query.CountAsync();
-    var latencies = await query.Where(e => e.LatencySeconds != null)
-        .Select(e => e.LatencySeconds!.Value).OrderBy(v => v).ToListAsync();
+    var latency = Stats.From(await query.Select(e => e.LatencySeconds).ToListAsync());
     var errors = await query.CountAsync(e => e.Error != null);
     var items = await query.OrderByDescending(e => e.At).ThenBy(e => e.Id)
         .Skip((int)Math.Min((long)(page - 1) * pageSize, int.MaxValue)).Take(pageSize).ToListAsync();
@@ -58,11 +57,14 @@ app.MapGet("/api/executions", async (AppDbContext db, string? scenario, string? 
         page,
         pageSize,
         errors,
-        averageLatency = latencies.Count == 0 ? (double?)null : latencies.Average(),
-        p95Latency = latencies.Count == 0 ? (double?)null : latencies[(int)Math.Ceiling(latencies.Count * 0.95) - 1],
+        averageLatency = latency?.Average,
+        p95Latency = latency?.P95,
         items,
     };
 });
+
+app.MapGet("/api/resources", async (AppDbContext db) =>
+    Resources.Summarize(await db.Executions.AsNoTracking().ToListAsync()));
 
 app.MapGet("/api/filters", async (AppDbContext db) => new
 {

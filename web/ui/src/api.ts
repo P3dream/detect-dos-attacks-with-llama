@@ -52,6 +52,19 @@ export type ExecutionPage = {
   p95Latency: number | null
   items: Execution[]
 }
+export type Stats = { count: number; average: number; median: number; p95: number; max: number }
+export type ScenarioResources = {
+  scenario: string
+  count: number
+  startedAt: string
+  endedAt: string
+  latency: Stats | null
+  cpuAvg: Stats | null
+  cpuPeak: Stats | null
+  gpu: Stats | null
+  vram: Stats | null
+  ram: Stats | null
+}
 export type Filters = { scenarios: string[]; predicted: string[] }
 
 export const MODEL_NAMES: Record<ModelId, string> = {

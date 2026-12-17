@@ -44,7 +44,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
 .swatch.random_forest, .bar.random_forest { background: var(--random_forest); }
 .swatch.xgboost, .bar.xgboost { background: var(--xgboost); }
 .bar-group { display: grid; grid-template-columns: 70px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-.bar-row { display: grid; grid-template-columns: 1fr 56px; gap: 8px; align-items: center; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.bar-row { white-space: nowrap; display: grid; grid-template-columns: 1fr 76px; gap: 8px; align-items: center; margin: 2px 0; font-variant-numeric: tabular-nums; }
 .track { border-left: 1px solid var(--muted); }
 .bar { height: 14px; border-radius: 0 4px 4px 0; }
 
@@ -162,3 +162,5 @@ footer p { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0; }
 .start { max-height: none; overflow: visible; flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .start label { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .start label .muted { flex-basis: 100%; margin-left: 24px; }
+.bar-row.best span { font-weight: 700; color: var(--good); }
+.bar-row.best .bar { outline: 2px solid var(--good); outline-offset: 1px; }

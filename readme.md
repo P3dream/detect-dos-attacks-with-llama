@@ -171,9 +171,15 @@ ollama run p3dream/genguardian-multiclass-1b
 ### Running with llama.cpp
 
 ```bash
-./llama-cli -m genguardian-syn-1b.Q4_K_M.gguf \
+./llama-cli -m genguardian-syn-flood-1.2b-q4_k_m.gguf --temp 0 --top-k 1 \
   -p "Flow Duration=102.0, Flow Packets/s=39215.69, Avg Fwd Segment Size=6.0, Average Packet Size=7.5, Init_Win_bytes_forward=5840.0"
 ```
+
+> Always run with **temperature 0**. Each model was trained with its own system and user prompt, so for reliable
+> answers use the format shown in its model card (also in [`docs/huggingface/`](docs/huggingface/)); the one-line
+> prompt above is only a smoke test. The GGUF file names on Hugging Face are
+> `genguardian-syn-flood-1.2b-q4_k_m.gguf`, `genguardian-udp-lag1.2b-q4_k_m.gguf` and
+> `genguardian-multiclass-1.2b-q4_k_m.gguf` (the "1.2b" is the real parameter count, 1.247 billion).
 
 ---
 
@@ -263,12 +269,20 @@ The fine-tuned model significantly outperformed the base model, achieving **dete
 
 ## Results Summary
 
-The fine-tuned models achieved:
+The fine-tuned models achieved (thesis, March 2026, on held-out test sets):
 
-- 99.9% accuracy for SYN Flood detection
-- 98.53% accuracy for UDPLag detection
-- 98% accuracy in multiclass scenario
-- 97% accuracy in hybrid real-traffic scenario (hping3 + real flows)
+- 99.9% accuracy for SYN Flood detection (2,864 test flows)
+- 98.53% accuracy for UDPLag detection (750 test flows)
+- 98% accuracy in multiclass scenario (1,500 test flows)
+
+Later work, after the thesis:
+
+- 97% accuracy in a hybrid real-traffic scenario (hping3 + real flows), measured on only 100 flows
+- Zero-day experiments (NTP, LDAP, MSSQL, SNMP, TFTP) comparing the LLM with Random Forest and XGBoost, an
+  out-of-distribution guardrail and a web dashboard; see [`CLAUDE.md`](CLAUDE.md) and [`web/`](web/)
+
+Resource measurements in the thesis (latency of 0.24 to 0.43 s) were taken on a different machine from the one
+used for the later experiments, so they are not directly comparable.
 
 Overall, the results significantly outperform both zero-shot and prompt-engineered baselines, demonstrating that lightweight fine-tuned LLMs can serve as effective network traffic classifiers, even in resource-constrained environments.
 

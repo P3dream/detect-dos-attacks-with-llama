@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, MouseEvent } from 'react'
-import { navigate } from './router.ts'
+import { BASE, navigate } from './router.ts'
 
 /** Link interno: navega sem recarregar, mas continua um <a> normal (abrir em nova aba, copiar endereço). */
 export function Link({ href, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
@@ -9,5 +9,5 @@ export function Link({ href, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchor
     e.preventDefault()
     navigate(href)
   }
-  return <a href={href} onClick={go} {...rest} />
+  return <a href={BASE + href} onClick={go} {...rest} />
 }

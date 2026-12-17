@@ -1,3 +1,5 @@
+import { STATIC, staticGet } from './staticApi.ts'
+
 export type ClassCount = { label: string; rows: number }
 export type Summary = {
   totalRows: number
@@ -32,6 +34,7 @@ export type Run = {
 }
 
 export async function call<T>(url: string, init: RequestInit = {}): Promise<T> {
+  if (STATIC) return staticGet(url) as Promise<T>
   // A API exige este cabeçalho nas escritas.
   const headers = { 'X-GenGuardian': '1', ...init.headers }
   const response = await fetch(url, { ...init, headers })

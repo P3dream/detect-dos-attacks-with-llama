@@ -182,3 +182,4 @@ table.list tbody tr:hover { background: #f6f9fe; }
 table.list td strong { font-weight: 400; }
 table.list td:first-child strong { font-weight: 500; }
 table.list tbody td { border-bottom: 0; }
+.demo-banner { margin: 0; padding: 8px 24px; background: #fff7e6; border-bottom: 1px solid #f1d9a8; color: #6b4a00; font-size: 0.85rem; text-align: center; }

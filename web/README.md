@@ -48,3 +48,29 @@ A coluna **Coleta** da tela de recursos separa os registros antigos dos medidos 
 são comparáveis.
 
 Os `*.log` não são versionados, então em um clone novo a tela de execuções fica vazia.
+
+## Publicação (GitHub Pages)
+
+O Pages só serve arquivos estáticos, então a API não roda lá. A versão publicada usa **dados salvos**
+(`web/snapshot/`, gerados a partir da API) e mostra Experimentos, Execuções, Recursos e as execuções de treino de
+exemplo. O envio de CSV e o treino simulado só funcionam rodando localmente.
+
+Para atualizar os dados publicados, com a API no ar:
+
+```powershell
+cd web/ui
+npm run export-data   # grava web/snapshot/*.json
+```
+
+Faça o commit dos arquivos e o deploy acontece quando o código entra na `master`
+(workflow `.github/workflows/web.yml`). Para testar a versão publicada localmente:
+
+```powershell
+npm run build:pages
+npx vite preview --mode pages   # http://localhost:4173/detect-dos-attacks-with-llama/
+```
+
+## CI
+
+A cada pull request que mexe em `web/`, o workflow roda os testes da API (.NET), o lint e o build do front, e o build
+da versão do Pages. Ao entrar na `master`, publica no Pages.

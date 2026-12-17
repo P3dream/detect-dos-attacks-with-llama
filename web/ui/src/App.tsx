@@ -5,6 +5,8 @@ import Home from './Home.tsx'
 import Logo from './Logo.tsx'
 import Resources from './Resources.tsx'
 import { Link } from './Link.tsx'
+import { useApi } from './api.ts'
+import { STATIC } from './staticApi.ts'
 import { usePath } from './router.ts'
 import Training from './Training.tsx'
 
@@ -16,6 +18,17 @@ const PAGES = [
   { path: '/execucoes', title: 'Execuções', view: () => <Executions /> },
   { path: '/recursos', title: 'Recursos', view: () => <Resources /> },
 ]
+
+function DemoBanner() {
+  const meta = useApi<{ generatedAt: string }>('/api/meta')
+  return (
+    <p className="demo-banner">
+      Versão de demonstração: os dados foram salvos
+      {meta.data && ` em ${new Date(meta.data.generatedAt).toLocaleDateString('pt-BR')}`} e o envio de CSV não está
+      disponível. O projeto completo roda localmente.
+    </p>
+  )
+}
 
 export default function App() {
   const [, section = '', param] = usePath().split('/')
@@ -36,6 +49,7 @@ export default function App() {
           ))}
         </nav>
       </header>
+      {STATIC && <DemoBanner />}
       <main>
         <Fragment key={current.path}>{current.view(param ? decodeURIComponent(param) : undefined)}</Fragment>
       </main>

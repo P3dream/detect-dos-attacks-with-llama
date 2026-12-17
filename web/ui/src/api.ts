@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { STATIC, staticGet } from './staticApi.ts'
 
 export type Leak = {
   label: string
@@ -84,11 +85,13 @@ export function useApi<T>(url: string) {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(url, { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error(`A API respondeu ${r.status}`)
-        return r.json() as Promise<T>
-      })
+    const request = STATIC
+      ? (staticGet(url) as Promise<T>)
+      : fetch(url, { signal: controller.signal }).then((r) => {
+          if (!r.ok) throw new Error(`A API respondeu ${r.status}`)
+          return r.json() as Promise<T>
+        })
+    request
       .then((data) => setResult({ url, data }))
       .catch((e: Error) => {
         if (!controller.signal.aborted) setResult({ url, error: e.message })

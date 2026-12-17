@@ -1,3 +1,5 @@
+import { Link } from './Link.tsx'
+
 const icon = (path: string) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={path} />
@@ -19,10 +21,10 @@ const STEPS = [
 ]
 
 const SECTIONS = [
-  { hash: '#treino', title: 'Treino', text: 'Envie um CSV e veja como seria ensinar classes novas ao modelo (simulado).', icon: icon('M12 16V4m0 0L7 9m5-5 5 5M4 20h16') },
-  { hash: '#experimentos', title: 'Experimentos', text: 'LLaMA, Random Forest e XGBoost diante de ataques fora do treino.', icon: icon('M5 20V11m7 9V4m7 16v-6') },
-  { hash: '#execucoes', title: 'Execuções', text: 'Cada chamada ao modelo, com entrada, resposta e latência.', icon: icon('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01') },
-  { hash: '#recursos', title: 'Recursos', text: 'Uso de CPU, GPU e memória em cada cenário.', icon: icon('M7 7h10v10H7zM10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4') },
+  { path: '/treino', title: 'Treino', text: 'Envie um CSV e veja como seria ensinar classes novas ao modelo (simulado).', icon: icon('M12 16V4m0 0L7 9m5-5 5 5M4 20h16') },
+  { path: '/experimentos', title: 'Experimentos', text: 'LLaMA, Random Forest e XGBoost diante de ataques fora do treino.', icon: icon('M5 20V11m7 9V4m7 16v-6') },
+  { path: '/execucoes', title: 'Execuções', text: 'Cada chamada ao modelo, com entrada, resposta e latência.', icon: icon('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01') },
+  { path: '/recursos', title: 'Recursos', text: 'Uso de CPU, GPU e memória em cada cenário.', icon: icon('M7 7h10v10H7zM10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4') },
 ]
 
 const EXAMPLE = [
@@ -53,12 +55,12 @@ export default function Home() {
             normal ou ataque, rodando na própria máquina pelo Ollama.
           </p>
           <div className="actions">
-            <a className="button primary" href="#treino">
+            <Link className="button primary" href="/treino">
               Treinar um modelo
-            </a>
-            <a className="button" href="#experimentos">
+            </Link>
+            <Link className="button" href="/experimentos">
               Ver experimentos
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -105,12 +107,12 @@ export default function Home() {
         <h2 className="section-title">Explore o painel</h2>
         <div className="modules">
           {SECTIONS.map((s) => (
-            <a key={s.hash} href={s.hash}>
+            <Link key={s.path} href={s.path}>
               <span className="module-icon">{s.icon}</span>
               <strong>{s.title}</strong>
               <span>{s.text}</span>
               <em>Abrir →</em>
-            </a>
+            </Link>
           ))}
         </div>
       </section>

@@ -25,7 +25,7 @@ public static class TrainingEndpoints
             return await next(context);
         });
 
-        api.MapGet("/base", () => BaseClasses(baseDatasetPath));
+        api.MapGet("/base-classes", () => BaseClasses(baseDatasetPath));
 
         api.MapPost("/datasets", async (IFormFile file, TrainingDbContext db) =>
         {

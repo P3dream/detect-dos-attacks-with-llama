@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useApi } from './api.ts'
 import RunView from './RunView.tsx'
+import { Link } from './Link.tsx'
+import { navigate } from './router.ts'
+import { STATIC } from './staticApi.ts'
 import { call, type ClassCount, type Dataset, type Run } from './training.ts'
 
 const QUANTIZATIONS = [
@@ -12,12 +15,12 @@ const QUANTIZATIONS = [
 
 const count = (value: number) => value.toLocaleString('pt-BR')
 
-export default function Training() {
-  const base = useApi<ClassCount[]>('/api/training/base')
+export default function Training({ runId }: { runId?: string }) {
+  const base = useApi<ClassCount[]>('/api/training/base-classes')
   const [history, setHistory] = useState(0)
   const runs = useApi<Run[]>(`/api/training/runs?v=${history}`)
   const [dataset, setDataset] = useState<Dataset>()
-  const [runId, setRunId] = useState<string>()
+  const setRunId = (id?: string) => navigate(id ? `/treino/${id}` : '/treino')
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
@@ -56,10 +59,13 @@ export default function Training() {
   return (
     <>
       <p className="card simulated">
-        <strong>Modo simulação.</strong> O arquivo é lido e analisado de verdade, mas nenhum modelo é treinado: o
-        andamento e as métricas são inventados.
+        <strong>Modo simulação.</strong>{' '}
+        {STATIC
+          ? 'Nenhum modelo é treinado: o andamento e as métricas são inventados. O envio de CSV só funciona rodando o projeto localmente; aqui você vê execuções simuladas de exemplo.'
+          : 'O arquivo é lido e analisado de verdade, mas nenhum modelo é treinado: o andamento e as métricas são inventados.'}
       </p>
 
+      {!STATIC && (
       <section className="card">
         <h2>1. Enviar o CSV</h2>
         <p className="muted">
@@ -83,6 +89,7 @@ export default function Training() {
           </p>
         )}
       </section>
+      )}
 
       {dataset && (
         <Configure
@@ -113,9 +120,7 @@ export default function Training() {
               {runs.data.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <button type="button" className="link" onClick={() => setRunId(r.id)}>
-                      {r.modelName}
-                    </button>
+                    <Link href={`/treino/${r.id}`}>{r.modelName}</Link>
                   </td>
                   <td>{new Date(r.createdAt).toLocaleString('pt-BR')}</td>
                   <td>{r.config.newClasses.join(', ') || '—'}</td>

@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "export-data": "node ../scripts/export-snapshot.mjs",
+    "build:pages": "tsc -b && vite build --mode pages",
+    "postbuild:pages": "node -e \"const fs=require('fs');fs.cpSync('../snapshot','dist/data',{recursive:true});fs.copyFileSync('dist/index.html','dist/404.html')\""
   },
   "dependencies": {
     "react": "^19.3.1",

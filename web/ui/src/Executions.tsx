@@ -9,7 +9,7 @@ export default function Executions() {
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState<string>()
 
-  const filters = useApi<Filters>('/api/filters')
+  const filters = useApi<Filters>('/api/executions/filters')
   const query = new URLSearchParams({ ...filter, page: String(page) })
   const { data, error, loading } = useApi<ExecutionPage>(`/api/executions?${query}`)
 

@@ -76,7 +76,7 @@ app.MapGet("/api/executions", async (AppDbContext db, string? scenario, string? 
 app.MapGet("/api/resources", async (AppDbContext db) =>
     Resources.Summarize(await db.Executions.AsNoTracking().ToListAsync()));
 
-app.MapGet("/api/filters", async (AppDbContext db) => new
+app.MapGet("/api/executions/filters", async (AppDbContext db) => new
 {
     scenarios = await db.Executions.Select(e => e.Scenario).Distinct().OrderBy(s => s).ToListAsync(),
     predicted = await db.Executions.Where(e => e.Predicted != null).Select(e => e.Predicted!).Distinct().OrderBy(s => s).ToListAsync(),

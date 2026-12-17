@@ -184,3 +184,60 @@ do teto (2.9e9 vs 2.5e8), não do tamanho. Próximo passo: sweep de Flow Bytes/s
 - `combined_confusion_ntp.py` — figura de 3 paineis do NTP.
 - `analyze_candidates.py` — amostra prefixos dos ZIPs e compara medianas das features.
 - `test_evaluation_finetuned.py` — avaliação original do LLaMA no NTP via API.
+
+---
+
+## Painel web — `web/` (API .NET + front React)
+
+Visualiza os experimentos e simula o fluxo de treino. Detalhes de uso em `web/README.md`.
+
+- **API** `web/api`: ASP.NET Core (.NET 10, minimal API) + EF Core SQLite, porta **5080**. O banco
+  (`web/api/Data/*.db`, ignorado pelo git) é só cache: importa `logs/*_test_log_finetuned*.json`,
+  `ZeroDay/results/baselines_*.json` e `multiclass.requests*.log`; `--reimport` recria. Testes xUnit em
+  `web/api.tests` (`dotnet test web/GenGuardian.sln`, 15 testes).
+- **Front** `web/ui`: React 19 + TypeScript + Vite 8, oxlint, sem biblioteca de UI, CSS em `src/index.css`,
+  porta **5173** (proxy `/api` → 5080). **Só tema claro.** Rotas por caminho, sem `#`: `/`, `/treino`,
+  `/treino/<id>`, `/experimentos`, `/experimentos/<cenario>`, `/execucoes`, `/recursos`
+  (`router.ts` + `Link.tsx`).
+- **Endpoints**: `/api/experiments`, `/api/executions`, `/api/executions/filters`, `/api/resources`,
+  `/api/training/{base-classes,datasets,runs,runs/{id},runs/{id}/cancel}`. Escritas exigem o header
+  `X-GenGuardian`.
+- **Treino é SIMULADO**: o CSV (CICFlowMeter, colunas aceitas nos dois estilos de nome) é analisado de
+  verdade (inválidas, duplicadas, sem rótulo), mas etapas e métricas são inventadas (`Training/Simulation.cs`).
+  Configurável: classes (mín. 2), features, quantização (Q4_K_M/Q5_K_M/Q8_0/F16), teste %, seed, balanceamento
+  e ponto de partida (modelo base = recomendado, ou continuar de um treino concluído + % de exemplos antigos).
+  O treino real (QLoRA no Docker na RTX 2060 6GB) ainda não foi feito; Postgres só faria sentido nele.
+- **Cenário "Avulso"** no painel = `multiclass.requests.log` sem renomear; hoje são as 183 chamadas do
+  `ZeroDay/synthetic_sweep.py` (sem rótulo real).
+- **Coleta de recursos**: `resource_monitor.py` + `server_multiclass.py` (COLLECTOR_VERSION=2) somam o processo
+  do Ollama e o filho que roda o modelo. Os logs antigos (versão 1) medem só um processo e não são comparáveis;
+  `server_syn.py` e `server_udp_lag.py` ainda usam o método antigo.
+
+### GitHub Pages e CI/CD
+
+- Site: https://p3dream.github.io/detect-dos-attacks-with-llama/ — **estático, sem API**. `vite --mode pages`
+  (`npm run build:pages`) lê os JSON de `web/snapshot/` (gerados por `npm run export-data` com a API no ar;
+  commitar o resultado) e mostra um aviso de demonstração. Envio de CSV só existe localmente.
+- `.github/workflows/web.yml`: PR em `web/` → testes da API, lint, build e build do Pages; push na `master` →
+  deploy no Pages (só se o CI passar). Fonte do Pages = GitHub Actions. Links diretos dão 404 com a página
+  servida (truque do `404.html`).
+
+### Armadilhas deste ambiente (Windows)
+
+- `web/.gitignore` ignora só `*.db*`: um `data/` antigo casava com `web/api/Data/` (código!) por causa do
+  `core.ignorecase`. Não crie pastas `Models/` (o `.gitignore` da raiz ignora `models/`).
+- O Vite perde mudanças de arquivo no Windows. Se a tela não refletir a edição: confira com
+  `curl localhost:5173/src/<arquivo>`, pare a tarefa **e** o processo `node` na porta 5173, e suba de novo.
+- Pare a API antes de `dotnet build/test` (o exe fica travado). `TaskStop` às vezes deixa o processo vivo:
+  confira as portas 5080/5173.
+- `git switch` aborta com mudanças locais conflitantes; `-F -` do PowerShell não lê a mensagem de commit — use
+  um arquivo temporário. `gh` fica em `C:\Program Files\GitHub CLI\gh.exe` (logado como P3dream).
+- Commits terminam com `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`; PRs com
+  `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+
+### Achado importante para a tese
+
+948 dos 1500 fluxos do teste multiclasses têm entrada **idêntica** a um fluxo de treino (Syn 334/375, UDPLag
+328/375, UDP 183/375, BENIGN 103/375): as acurácias altas estão infladas por repetição. Fluxos nunca vistos:
+~95% de acerto nas classes base no NTP, e só 55% no UDPLag. Por isso a página Início não mostra números de
+acurácia. Pendente: reavaliar o modelo sem fluxos repetidos.

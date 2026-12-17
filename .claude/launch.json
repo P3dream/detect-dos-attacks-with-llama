@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "genguardian-api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "web/api"],
+      "port": 5080
+    },
+    {
+      "name": "genguardian-ui",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "web/ui"],
+      "port": 5173
+    }
+  ]
+}

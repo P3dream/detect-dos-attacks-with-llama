@@ -52,8 +52,9 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
 .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .metric-grid .card { margin: 0; }
 .note { margin: 0 0 12px; font-size: 0.85rem; min-height: 2.6em; }
-.metric-row { display: grid; grid-template-columns: 70px 1fr 52px; gap: 8px; align-items: center; margin: 4px 0; }
-.metric-row .value { text-align: right; font-variant-numeric: tabular-nums; }
+.metric-row { display: grid; grid-template-columns: 76px 1fr 78px; gap: 12px; align-items: center; margin: 8px 0; }
+.metric-row .value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+.metric-row .value small { margin-left: 3px; font-weight: 400; color: var(--muted); font-size: 0.75rem; }
 
 .matrices { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 24px; margin-top: 16px; }
 figure { margin: 0; min-width: 0; padding: 12px; border: 2px solid transparent; border-radius: 8px; }
@@ -164,3 +165,20 @@ footer p { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0; }
 .start label .muted { flex-basis: 100%; margin-left: 24px; }
 .bar-row.best span { font-weight: 700; color: var(--good); }
 .bar-row.best .bar { outline: 2px solid var(--good); outline-offset: 1px; }
+
+.callout { margin: 0 0 16px; padding: 14px 18px; border: 1px solid #d6e6f9; border-left: 4px solid var(--accent); border-radius: 8px; background: #f3f8fe; color: var(--text); }
+.metric-grid .card h2 { font-size: 1.1rem; }
+.metric-grid .note { margin: 2px 0 14px; font-size: 0.85rem; }
+.metric-row .track { height: 12px; border: 0; border-radius: 6px; background: #edf1f6; overflow: hidden; }
+.metric-row .bar { height: 100%; border-radius: 6px; background: #8fb8ee; }
+.metric-row.top .bar { background: var(--accent); }
+.metric-row.top .value { color: var(--accent); }
+
+table.list thead th { padding: 10px 12px; border-bottom: 2px solid var(--line); background: #f6f8fb; color: var(--text); font-weight: 600; vertical-align: bottom; }
+table.list thead th small { color: var(--muted); font-weight: 400; }
+table.list td { padding: 10px 12px; vertical-align: top; }
+table.list td .sub { display: block; margin-top: 2px; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+table.list tbody tr:hover { background: #f6f9fe; }
+table.list td strong { font-weight: 400; }
+table.list td:first-child strong { font-weight: 500; }
+table.list tbody td { border-bottom: 0; }

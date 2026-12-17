@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { MODEL_NAMES, scenarioName, useApi, type Experiment, type ModelId, type ModelResult } from './api.ts'
 import ConfusionMatrix from './ConfusionMatrix.tsx'
+import { navigate } from './router.ts'
 
 const MODELS: ModelId[] = ['llama', 'random_forest', 'xgboost']
 
@@ -9,9 +9,9 @@ const TRAINED_ORDER = ['multiclass', 'syn', 'udplag', 'hping']
 
 const percent = (value: number) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
 
-export default function Experiments() {
+export default function Experiments({ scenario: selected }: { scenario?: string }) {
   const { data, error } = useApi<Experiment[]>('/api/experiments')
-  const [selected, setSelected] = useState<string>()
+  const setSelected = (scenario: string) => navigate(`/experimentos/${encodeURIComponent(scenario)}`)
 
   if (error) return <p className="error">Não foi possível carregar os experimentos: {error}</p>
   if (!data) return <p>Carregando…</p>

@@ -39,7 +39,7 @@ export default function Experiments() {
         <section className="card">
           <h2>Ataques zero-day sinalizados como ataque</h2>
           <p className="muted">
-            Fração dos fluxos de um ataque fora do treino que não foi classificada como BENIGN. Maior é melhor.
+            Fração dos fluxos de um ataque fora do treino que não foi classificada como BENIGN. Maior é melhor; ★ marca o melhor de cada ataque.
           </p>
           <div className="legend">
             {MODELS.map((m) => (
@@ -49,27 +49,37 @@ export default function Experiments() {
               </span>
             ))}
           </div>
-          {zeroDays.map((e) => (
+          {zeroDays.map((e) => {
+            const top = Math.max(...e.models.map((m) => m.zeroDay!.flaggedPercent))
+            const winners = e.models.filter((m) => m.zeroDay!.flaggedPercent === top)
+            return (
             <div className="bar-group" key={e.scenario}>
               <button type="button" className="link" onClick={() => setSelected(e.scenario)}>
                 {e.zeroDayLabel}
               </button>
               <div>
-                {e.models.map((m) => (
+                {e.models.map((m) => {
+                  const isBest = e.models.length > 1 && winners.includes(m)
+                  return (
                   <div
-                    className="bar-row"
+                    className={`bar-row${isBest ? ' best' : ''}`}
                     key={m.model}
                     title={`${MODEL_NAMES[m.model]}: ${m.zeroDay!.flaggedAsAttack} de ${m.zeroDay!.total} fluxos`}
                   >
                     <div className="track">
                       <div className={`bar ${m.model}`} style={{ width: `${m.zeroDay!.flaggedPercent}%` }} />
                     </div>
-                    <span>{percent(m.zeroDay!.flaggedPercent)}</span>
+                    <span>
+                      {isBest && <b aria-label={winners.length > 1 ? 'empate no melhor' : 'melhor'}>★ </b>}
+                      {percent(m.zeroDay!.flaggedPercent)}
+                    </span>
                   </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
-          ))}
+            )
+          })}
         </section>
       )}
 

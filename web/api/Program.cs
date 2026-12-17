@@ -1,6 +1,7 @@
 using GenGuardian.Api;
 using GenGuardian.Api.Data;
 using GenGuardian.Api.Import;
+using GenGuardian.Api.Training;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,10 @@ Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<Importer>();
 
+var trainingDbPath = Path.Combine(Path.GetDirectoryName(dbPath)!, "training.db");
+builder.Services.AddDbContext<TrainingDbContext>(o => o.UseSqlite($"Data Source={trainingDbPath}"));
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = TrainingEndpoints.MaxUploadBytes);
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -22,6 +27,11 @@ using (var scope = app.Services.CreateScope())
     if (await db.Database.EnsureCreatedAsync())
         await scope.ServiceProvider.GetRequiredService<Importer>().ImportAsync(dataRoot);
 }
+
+using (var scope = app.Services.CreateScope())
+    await scope.ServiceProvider.GetRequiredService<TrainingDbContext>().Database.EnsureCreatedAsync();
+
+app.MapTraining(Path.Combine(dataRoot, "Multiclasses", "datasets", "UDPLag_balanced_1873_each.csv"));
 
 app.MapGet("/api/experiments", async (AppDbContext db) =>
 {

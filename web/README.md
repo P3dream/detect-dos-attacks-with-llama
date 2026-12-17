@@ -20,6 +20,13 @@ npm install --prefix web/ui; npm run dev --prefix web/ui
 
 Abra http://localhost:5173. A API escuta em http://localhost:5080.
 
+## Treino (simulado)
+
+A tela **Treino** mostra o fluxo para ensinar classes novas ao modelo. O CSV (formato CICFlowMeter) é lido e
+analisado de verdade, e você escolhe ponto de partida, classes, features e quantização, mas **nada é treinado**: o andamento e as métricas são inventados por
+`api/Training/Simulation.cs`. Há um exemplo em `samples/exemplo_classes_novas.csv`, com fluxos de LDAP, MSSQL e
+SNMP do CICDDoS2019. As execuções ficam em `api/data/training.db`.
+
 ## Dados
 
 Na primeira execução a API importa, sem alterar os arquivos:

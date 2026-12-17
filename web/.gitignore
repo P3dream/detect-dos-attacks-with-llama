@@ -1,4 +1,7 @@
 bin/
 obj/
-data/
 dist/
+# Bancos locais (cache dos logs e execuções de treino). Não ignorar a pasta Data: ela tem código.
+*.db
+*.db-shm
+*.db-wal
